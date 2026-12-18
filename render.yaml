@@ -1,0 +1,16 @@
+# Render Blueprint: free web service. It sleeps after 15 idle minutes and takes about a minute to wake.
+services:
+  - type: web
+    name: ticket-resolver
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/config
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: APP_ACCESS_CODE
+        sync: false

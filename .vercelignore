@@ -1,0 +1,15 @@
+.env
+*.csv
+eval_cache/
+session_cache/
+audio_cache/
+vector_memory/
+__pycache__/
+.claude/
+taxonomy.json
+classify_tickets_csv.py
+eval_accuracy.py
+rag_memory.py
+requirements-cli.txt
+start.bat
+serve.py

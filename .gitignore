@@ -1,0 +1,11 @@
+# secrets and ticket data must never be committed
+.env
+*.csv
+eval_cache/
+session_cache/
+audio_cache/
+vector_memory/
+__pycache__/
+.vercel/
+.claude/
+taxonomy.json

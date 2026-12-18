@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Resolver</title>
+  <meta name="description" content="Review instructor QA-report tickets and draft evidence-backed replies.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235457e6'/%3E%3Cstop offset='1' stop-color='%238a5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tr.theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Ticket Resolver</div>
+        <div class="brand-sub">QA-report dispute review</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        Evidence-backed replies
+      </span>
+      <h1>Resolve instructor QA tickets, <span>with the proof attached</span></h1>
+      <p>Paste the platform token, drop in your Zoho export, and review a drafted reply for every ticket, checked against the QA report, the session transcript and the QA prompt itself.</p>
+    </section>
+
+    <section class="steps" aria-label="Setup">
+      <!-- 1. Connect -->
+      <article class="card" id="cardConnect">
+        <div class="card-head"><span class="step-no">1</span><span class="card-title">Connect</span></div>
+        <label class="field" for="token">Platform token</label>
+        <div class="input-wrap">
+          <input class="input" id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the Bearer token">
+          <button class="input-btn" id="tokenEye" type="button" aria-label="Show or hide token" title="Show / hide"></button>
+        </div>
+        <div id="accessWrap" hidden style="margin-top:12px">
+          <label class="field" for="access">Access code</label>
+          <div class="input-wrap"><input class="input plain" id="access" type="password" autocomplete="off" placeholder="Required by this deployment"></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="verifyBtn" type="button">Verify token</button>
+          <span class="hint" style="margin:0;text-align:left">Kept in this tab only, never stored.</span>
+        </div>
+        <div class="status" id="tokenStatus" aria-live="polite"><span class="dot"></span><span>Not checked yet</span></div>
+        <details class="help">
+          <summary>Where do I find the token?</summary>
+          <ol>
+            <li>Open the platform and press <span class="kbd">F5</span> to reload.</li>
+            <li>Open DevTools → <b>Network</b> and click the <b>newest</b> request to the <code>niat-instructor-backend…</code> host.</li>
+            <li>Under <b>Request Headers</b>, copy the value after <code>Authorization: Bearer</code>.</li>
+          </ol>
+          <p style="margin:6px 0 0;color:var(--muted);font-size:13px">It expires after a few hours. If a run stops with “token expired”, paste a fresh one and press Resume.</p>
+        </details>
+        <div class="pills" id="serverPills"></div>
+      </article>
+
+      <!-- 2. Upload -->
+      <article class="card" id="cardUpload">
+        <div class="card-head"><span class="step-no">2</span><span class="card-title">Upload tickets</span></div>
+        <div id="dzWrap">
+          <label class="dropzone" id="dropzone" for="file">
+            <span class="dz-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span>
+            <strong>Drop your CSV here, or browse</strong>
+            <span class="sub">Zoho ticket export · .csv</span>
+          </label>
+          <input id="file" type="file" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="file-info" id="fileInfo" hidden></div>
+        <div class="err" id="fileErr" role="alert" hidden></div>
+      </article>
+
+      <!-- 3. Run -->
+      <article class="card" id="cardRun">
+        <div class="card-head"><span class="step-no">3</span><span class="card-title">Run</span></div>
+        <div class="opt">
+          <div class="opt-text"><b>Only QA-report tickets</b><small id="qaHint">Uses the Zoho category</small></div>
+          <label class="switch"><input type="checkbox" id="optQa" checked><span class="slider"></span></label>
+        </div>
+        <div class="opt">
+          <div class="opt-text"><b>Skip finished tickets</b><small>Ones that already have an outcome</small></div>
+          <label class="switch"><input type="checkbox" id="optSkip" checked><span class="slider"></span></label>
+        </div>
+        <div class="opt">
+          <div class="opt-text"><b>Try a few first</b><small>Limit to the first N tickets</small></div>
+          <input class="num" id="optLimit" type="number" min="1" placeholder="All" inputmode="numeric">
+        </div>
+        <div class="opt">
+          <div class="opt-text"><b>Parallel tickets</b><small id="concHint">3 at a time</small></div>
+          <input class="range" id="optConc" type="range" min="1" max="6" value="3">
+        </div>
+        <div style="margin-top:14px" class="row wrap" id="runRow">
+          <button class="btn primary big" id="runBtn" type="button" disabled>Resolve tickets</button>
+        </div>
+        <div class="hint" id="runHint">Add a token and a CSV to begin.</div>
+      </article>
+    </section>
+
+    <section class="results" id="results" hidden aria-label="Results">
+      <div class="section-title"><h2>Results</h2><small id="resultsSub"></small></div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="progress-top"><span id="progressText"></span><span id="progressRight"></span></div>
+        <div class="bar" id="bar"><div id="barFill"></div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" id="chips" role="tablist" aria-label="Filter tickets"></div>
+        <span class="spacer"></span>
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search tickets" aria-label="Search tickets">
+        </div>
+        <button class="btn small" id="copyBtn" type="button">Copy replies</button>
+        <button class="btn small" id="csvBtn" type="button">Download CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:110px">Ticket</th>
+            <th style="width:200px">Outcome</th>
+            <th class="col-ask">What the instructor asked</th>
+            <th style="width:150px">Close ticket?</th>
+            <th style="width:80px">Time</th>
+            <th style="width:30px"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden><div class="big">🗂️</div><b>Nothing matches</b>Try another filter or search.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Replies are drafted by AI from the QA report, transcript and prompts. Always review before sending.</footer>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Ticket details" tabindex="-1">
+    <div class="drawer-head">
+      <div class="drawer-top">
+        <div class="drawer-title" id="dTitle"></div>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="dPrev" type="button" aria-label="Previous ticket" title="Previous (↑)"></button>
+        <button class="icon-btn" id="dNext" type="button" aria-label="Next ticket" title="Next (↓)"></button>
+        <button class="icon-btn" id="dClose" type="button" aria-label="Close" title="Close (Esc)"></button>
+      </div>
+      <div class="drawer-meta" id="dMeta"></div>
+      <div class="tabs" id="dTabs" role="tablist"></div>
+    </div>
+    <div class="drawer-body" id="dBody"></div>
+    <div class="drawer-foot">
+      <button class="btn small primary" id="dCopy" type="button">Copy reply</button>
+      <span class="hint-keys">Esc to close · ↑ ↓ to move between tickets</span>
+    </div>
+  </aside>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="/vendor/papaparse.min.js"></script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

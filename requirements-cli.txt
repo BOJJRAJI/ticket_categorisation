@@ -1,0 +1,4 @@
+# Only needed for the command-line scripts (classify_tickets_csv.py, resolve_tickets.py, eval_accuracy.py)
+-r requirements.txt
+pandas>=2.2
+numpy>=2.1
